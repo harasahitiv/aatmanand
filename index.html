@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Random Picker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f5f5f5;color:#1a1a1a;padding:20px}
+  h1{font-size:20px;font-weight:600;margin-bottom:6px;color:#111}
+  .subtitle{font-size:13px;color:#666;margin-bottom:20px}
+  .reveal-box{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:28px;text-align:center;margin-bottom:14px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .reveal-category{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:#777;margin-bottom:6px}
+  .reveal-name{font-size:28px;font-weight:600;color:#111;margin-bottom:5px}
+  .reveal-meta{font-size:13px;color:#888}
+  .reveal-badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:8px;display:inline-block}
+  .btn-next{width:100%;padding:13px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;cursor:pointer;margin-bottom:10px;transition:background 0.15s}
+  .btn-next:hover{background:#f0f0f0}
+  .btn-next:active{transform:scale(0.98)}
+  .btn-next:disabled{opacity:0.4;cursor:not-allowed}
+  .btn-reset{width:100%;padding:9px;font-size:13px;border-radius:10px;border:1px solid #ddd;background:transparent;color:#777;cursor:pointer;margin-bottom:20px}
+  .btn-reset:hover{background:#f5f5f5}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:14px}
+  .section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+  .progress-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .prog-bg{flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden}
+  .prog-fill{height:100%;border-radius:3px;transition:width 0.3s}
+  .prog-count{font-size:12px;color:#888;min-width:36px;text-align:right}
+  .picked-list{min-height:24px}
+  .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:20px;margin:2px 3px 2px 0;border:1px solid}
+  .chip-ga{background:#EAF3DE;color:#3B6D11;border-color:#C0DD97}
+  .chip-gb{background:#FAEEDA;color:#854F0B;border-color:#FAC775}
+  .chip-ba{background:#E6F1FB;color:#185FA5;border-color:#B5D4F4}
+  .chip-bb{background:#EEEDFE;color:#534AB7;border-color:#CECBF6}
+
+  .done-msg{font-size:15px;color:#666;padding:20px}
+</style>
+</head>
+<body>
+
+<h1>Student Random Picker</h1>
+<p class="subtitle">DOB after 01-Jun-2018 &nbsp;|&nbsp; 13 girls above PL &nbsp;·&nbsp; 13 girls below PL &nbsp;·&nbsp; 12 boys above PL &nbsp;·&nbsp; 12 boys below PL</p>
+
+<div class="reveal-box" id="reveal-box">
+  <div style="font-size:14px;color:#999">Press the button to pick the first student</div>
+</div>
+
+<button class="btn-next" id="next-btn" onclick="pickNext()">Pick next student</button>
+<button class="btn-reset" onclick="resetAll()">Reset and start over</button>
+
+<div class="grid">
+  <div class="card">
+    <div class="section-label" style="color:#3B6D11">Girls — above poverty line</div>
+    <div class="progress-row">
+      <div class="prog-bg"><div class="prog-fill" id="prog-ga" style="width:0%;background:#639922"></div></div>
+      <div class="prog-count" id="cnt-ga">0 / 13</div>
+    </div>
+    <div class="picked-list" id="list-ga"></div>
+  </div>
+  <div class="card">
+    <div class="section-label" style="color:#854F0B">Girls — below poverty line</div>
+    <div class="progress-row">
+      <div class="prog-bg"><div class="prog-fill" id="prog-gb" style="width:0%;background:#EF9F27"></div></div>
+      <div class="prog-count" id="cnt-gb">0 / 13</div>
+    </div>
+    <div class="picked-list" id="list-gb"></div>
+  </div>
+  <div class="card">
+    <div class="section-label" style="color:#185FA5">Boys — above poverty line</div>
+    <div class="progress-row">
+      <div class="prog-bg"><div class="prog-fill" id="prog-ba" style="width:0%;background:#378ADD"></div></div>
+      <div class="prog-count" id="cnt-ba">0 / 12</div>
+    </div>
+    <div class="picked-list" id="list-ba"></div>
+  </div>
+  <div class="card">
+    <div class="section-label" style="color:#534AB7">Boys — below poverty line</div>
+    <div class="progress-row">
+      <div class="prog-bg"><div class="prog-fill" id="prog-bb" style="width:0%;background:#7F77DD"></div></div>
+      <div class="prog-count" id="cnt-bb">0 / 12</div>
+    </div>
+    <div class="picked-list" id="list-bb"></div>
+  </div>
+</div>
+
+<div id="next-up-area"></div>
+
+<script>
+const ALL=[{"name":"Kabir Kumar","gender":"Male","dob":"05-07-2019","poverty":"Below"},{"name":"Ishaan Reddy","gender":"Male","dob":"24-06-2018","poverty":"Above"},{"name":"Aarav Sharma","gender":"Male","dob":"19-03-2019","poverty":"Below"},{"name":"Myra Das","gender":"Female","dob":"03-03-2019","poverty":"Above"},{"name":"Riya Reddy","gender":"Female","dob":"05-12-2019","poverty":"Above"},{"name":"Kabir Nair","gender":"Male","dob":"01-04-2019","poverty":"Below"},{"name":"Arjun Sharma","gender":"Male","dob":"10-09-2019","poverty":"Above"},{"name":"Saanvi Joshi","gender":"Female","dob":"19-09-2019","poverty":"Below"},{"name":"Sara Nair","gender":"Female","dob":"10-02-2019","poverty":"Above"},{"name":"Diya Patel","gender":"Female","dob":"04-09-2019","poverty":"Above"},{"name":"Krishna Iyer","gender":"Male","dob":"19-07-2018","poverty":"Above"},{"name":"Anaya Reddy","gender":"Female","dob":"27-06-2019","poverty":"Below"},{"name":"Riya Kumar","gender":"Female","dob":"12-10-2018","poverty":"Above"},{"name":"Sara Joshi","gender":"Female","dob":"26-10-2019","poverty":"Above"},{"name":"Rohan Singh","gender":"Male","dob":"02-10-2018","poverty":"Below"},{"name":"Krishna Singh","gender":"Male","dob":"13-11-2018","poverty":"Below"},{"name":"Navya Nair","gender":"Female","dob":"10-07-2019","poverty":"Above"},{"name":"Vihaan Patel","gender":"Male","dob":"23-01-2019","poverty":"Above"},{"name":"Riya Das","gender":"Female","dob":"22-11-2018","poverty":"Below"},{"name":"Vihaan Joshi","gender":"Male","dob":"25-04-2019","poverty":"Above"},{"name":"Meera Reddy","gender":"Female","dob":"15-06-2018","poverty":"Above"},{"name":"Aanya Nair","gender":"Female","dob":"10-11-2018","poverty":"Above"},{"name":"Aarav Gupta","gender":"Male","dob":"15-11-2019","poverty":"Above"},{"name":"Aarav Patel","gender":"Male","dob":"26-10-2019","poverty":"Below"},{"name":"Sara Kumar","gender":"Female","dob":"26-01-2019","poverty":"Below"},{"name":"Reyansh Gupta","gender":"Male","dob":"15-10-2018","poverty":"Below"},{"name":"Arjun Kumar","gender":"Male","dob":"30-09-2019","poverty":"Below"},{"name":"Krishna Das","gender":"Male","dob":"30-10-2019","poverty":"Above"},{"name":"Arjun Kumar","gender":"Male","dob":"12-06-2019","poverty":"Above"},{"name":"Aanya Patel","gender":"Female","dob":"07-11-2018","poverty":"Below"},{"name":"Meera Iyer","gender":"Female","dob":"17-04-2019","poverty":"Below"},{"name":"Anika Singh","gender":"Female","dob":"29-11-2018","poverty":"Below"},{"name":"Ishaan Kumar","gender":"Male","dob":"28-10-2018","poverty":"Below"},{"name":"Sara Singh","gender":"Female","dob":"22-07-2018","poverty":"Below"},{"name":"Saanvi Gupta","gender":"Female","dob":"09-02-2019","poverty":"Above"},{"name":"Navya Patel","gender":"Female","dob":"08-06-2018","poverty":"Below"},{"name":"Sara Singh","gender":"Female","dob":"26-09-2019","poverty":"Below"},{"name":"Vihaan Sharma","gender":"Male","dob":"24-12-2019","poverty":"Above"},{"name":"Diya Joshi","gender":"Female","dob":"18-06-2018","poverty":"Above"},{"name":"Aditya Reddy","gender":"Male","dob":"25-06-2018","poverty":"Below"},{"name":"Anika Reddy","gender":"Female","dob":"25-11-2018","poverty":"Above"},{"name":"Ishaan Kumar","gender":"Male","dob":"26-12-2019","poverty":"Above"},{"name":"Krishna Kumar","gender":"Male","dob":"20-11-2019","poverty":"Below"},{"name":"Kabir Patel","gender":"Male","dob":"02-09-2018","poverty":"Below"},{"name":"Aryan Singh","gender":"Male","dob":"09-12-2018","poverty":"Below"},{"name":"Aditya Joshi","gender":"Male","dob":"10-06-2018","poverty":"Below"},{"name":"Aanya Sharma","gender":"Female","dob":"16-12-2019","poverty":"Above"},{"name":"Vihaan Singh","gender":"Male","dob":"27-08-2019","poverty":"Below"},{"name":"Aarav Nair","gender":"Male","dob":"23-09-2018","poverty":"Above"},{"name":"Navya Patel","gender":"Female","dob":"13-06-2019","poverty":"Below"},{"name":"Arjun Singh","gender":"Male","dob":"14-11-2018","poverty":"Above"},{"name":"Vihaan Singh","gender":"Male","dob":"12-01-2019","poverty":"Above"},{"name":"Ishaan Iyer","gender":"Male","dob":"07-09-2019","poverty":"Above"},{"name":"Anaya Iyer","gender":"Female","dob":"14-12-2019","poverty":"Below"},{"name":"Diya Nair","gender":"Female","dob":"07-01-2019","poverty":"Below"},{"name":"Anika Kumar","gender":"Female","dob":"19-11-2018","poverty":"Below"},{"name":"Navya Das","gender":"Female","dob":"28-12-2018","poverty":"Below"},{"name":"Anika Singh","gender":"Female","dob":"18-03-2019","poverty":"Above"},{"name":"Arjun Iyer","gender":"Male","dob":"19-02-2019","poverty":"Below"},{"name":"Diya Sharma","gender":"Female","dob":"22-01-2019","poverty":"Below"},{"name":"Reyansh Singh","gender":"Male","dob":"12-06-2019","poverty":"Below"},{"name":"Reyansh Nair","gender":"Male","dob":"29-08-2019","poverty":"Above"},{"name":"Myra Singh","gender":"Female","dob":"19-04-2019","poverty":"Below"},{"name":"Arjun Reddy","gender":"Male","dob":"19-11-2018","poverty":"Above"},{"name":"Vihaan Singh","gender":"Male","dob":"25-09-2018","poverty":"Above"},{"name":"Kabir Reddy","gender":"Male","dob":"11-03-2019","poverty":"Below"},{"name":"Anika Das","gender":"Female","dob":"30-06-2018","poverty":"Below"},{"name":"Navya Sharma","gender":"Female","dob":"25-12-2019","poverty":"Below"},{"name":"Rohan Sharma","gender":"Male","dob":"06-08-2019","poverty":"Above"},{"name":"Riya Singh","gender":"Female","dob":"19-09-2019","poverty":"Below"},{"name":"Meera Das","gender":"Female","dob":"26-08-2019","poverty":"Below"},{"name":"Arjun Das","gender":"Male","dob":"07-11-2018","poverty":"Above"},{"name":"Diya Singh","gender":"Female","dob":"24-09-2019","poverty":"Above"},{"name":"Reyansh Gupta","gender":"Male","dob":"28-04-2019","poverty":"Below"},{"name":"Diya Reddy","gender":"Female","dob":"22-01-2019","poverty":"Below"},{"name":"Ishaan Patel","gender":"Male","dob":"06-09-2018","poverty":"Below"},{"name":"Ishaan Sharma","gender":"Male","dob":"27-06-2018","poverty":"Above"},{"name":"Aarav Patel","gender":"Male","dob":"16-05-2019","poverty":"Above"},{"name":"Aanya Reddy","gender":"Female","dob":"07-11-2019","poverty":"Above"},{"name":"Saanvi Joshi","gender":"Female","dob":"11-06-2018","poverty":"Below"},{"name":"Vihaan Singh","gender":"Male","dob":"14-09-2018","poverty":"Above"},{"name":"Sara Das","gender":"Female","dob":"15-06-2019","poverty":"Above"},{"name":"Myra Singh","gender":"Female","dob":"01-11-2018","poverty":"Below"}];
+
+const QUOTAS={ga:13,gb:13,ba:12,bb:12};
+const LABELS={ga:'Girl · Above poverty line',gb:'Girl · Below poverty line',ba:'Boy · Above poverty line',bb:'Boy · Below poverty line'};
+const CHIP_CLS={ga:'chip-ga',gb:'chip-gb',ba:'chip-ba',bb:'chip-bb'};
+const BADGE_STYLE={
+  ga:'background:#EAF3DE;color:#3B6D11;border:1px solid #C0DD97',
+  gb:'background:#FAEEDA;color:#854F0B;border:1px solid #FAC775',
+  ba:'background:#E6F1FB;color:#185FA5;border:1px solid #B5D4F4',
+  bb:'background:#EEEDFE;color:#534AB7;border:1px solid #CECBF6'
+};
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+let pools, picked, queue;
+
+function init(){
+  const ga=shuffle(ALL.filter(s=>s.gender==='Female'&&s.poverty==='Above'));
+  const gb=shuffle(ALL.filter(s=>s.gender==='Female'&&s.poverty==='Below'));
+  const ba=shuffle(ALL.filter(s=>s.gender==='Male'&&s.poverty==='Above'));
+  const bb=shuffle(ALL.filter(s=>s.gender==='Male'&&s.poverty==='Below'));
+  pools={ga:ga.slice(0,QUOTAS.ga),gb:gb.slice(0,QUOTAS.gb),ba:ba.slice(0,QUOTAS.ba),bb:bb.slice(0,QUOTAS.bb)};
+  picked={ga:[],gb:[],ba:[],bb:[]};
+  queue=[];
+  for(const k of['ga','gb','ba','bb'])for(const s of pools[k])queue.push({...s,_key:k});
+  queue=shuffle(queue);
+}
+
+function updateUI(){
+  for(const k of['ga','gb','ba','bb']){
+    const p=picked[k],q=QUOTAS[k];
+    document.getElementById('cnt-'+k).textContent=p.length+' / '+q;
+    document.getElementById('prog-'+k).style.width=Math.round(p.length/q*100)+'%';
+    document.getElementById('list-'+k).innerHTML=p.map(s=>`<span class="chip ${CHIP_CLS[k]}">${s.name}</span>`).join('');
+  }
+  const total=Object.values(QUOTAS).reduce((a,b)=>a+b,0);
+  const done=Object.values(picked).reduce((a,b)=>a+b.length,0);
+  if(done>=total){
+    document.getElementById('reveal-box').innerHTML=`<div class="done-msg">All ${total} students selected!</div>`;
+    document.getElementById('next-btn').disabled=true;
+    document.getElementById('next-up-area').innerHTML='';
+  } else {
+    document.getElementById('next-up-area').innerHTML='';
+  }
+}
+
+function pickNext(){
+  if(!queue||queue.length===0)return;
+  const s=queue.shift();
+  picked[s._key].push(s);
+  const box=document.getElementById('reveal-box');
+  box.innerHTML=`
+    <div class="reveal-category">${LABELS[s._key]} &nbsp;·&nbsp; #${picked[s._key].length}</div>
+    <div class="reveal-name">${s.name}</div>
+    <div class="reveal-meta">DOB: ${s.dob}</div>
+    <span class="reveal-badge" style="${BADGE_STYLE[s._key]}">${s.poverty} poverty line</span>`;
+  updateUI();
+}
+
+function resetAll(){
+  init();
+  document.getElementById('reveal-box').innerHTML=`<div style="font-size:14px;color:#999">Press the button to pick the first student</div>`;
+  document.getElementById('next-btn').disabled=false;
+  updateUI();
+}
+
+init();
+updateUI();
+</script>
+</body>
+</html>
